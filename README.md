@@ -121,6 +121,6 @@ The work has these phases:
 
 1. System icons: places, devices, system applications, session actions and tray status. This phase is complete.
 2. System Settings icons: modules, categories and Info Center pages (`preferences-*`). This phase is complete.
-3. Toolbar actions (`edit-*`, `document-*`, `go-*`, `view-*`).
+3. Toolbar action icons (`edit-*`, `document-*`, `view-*`, `media-*`, `format-*`). The set contains the names that two or more installed programs use. This phase is complete.
 4. File type icons (`mimetypes`).
 5. Icons for common applications from other developers.

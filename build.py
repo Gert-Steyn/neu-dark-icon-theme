@@ -234,6 +234,12 @@ def entries():
     return catalog.ENTRIES + catalog.status_entries()
 
 
+def write_svg(path, svg):
+    if path.is_symlink() or path.exists():
+        raise SystemExit(f"refusing to overwrite {path}")
+    path.write_text(svg)
+
+
 def write_link(dirpath, alias, target):
     p = dirpath / f"{alias}.svg"
     if p.exists() or p.is_symlink():
@@ -249,20 +255,22 @@ def build(out, scheme):
     count = {"icons": 0, "aliases": 0}
     seen = set()
     for ctx, name, gkey, style, aliases in entries():
+        if name in seen:
+            raise SystemExit(f"duplicate icon name: {name} ({ctx}) is already an icon or alias")
         elems = resolve(gkey) if gkey else resolve("folder" if name == "folder" else "folder-open")
         accent = ctx in SMALL_ACCENT
         primary = style == "primary"
         for px, sw in SMALL_SW.items():
             d = out / ctx / str(px)
             d.mkdir(parents=True, exist_ok=True)
-            (d / f"{name}.svg").write_text(small_svg(elems, px, sw, accent, primary))
+            write_svg(d / f"{name}.svg", small_svg(elems, px, sw, accent, primary))
         d64 = out / ctx / str(LARGE_REAL)
         d64.mkdir(parents=True, exist_ok=True)
         if style == "line":
             svg = small_svg(elems, 64, 1.8, accent, primary)
         else:
             svg = large_svg(elems if gkey else [], style, scheme, name)
-        (d64 / f"{name}.svg").write_text(svg)
+        write_svg(d64 / f"{name}.svg", svg)
         count["icons"] += 1
         seen.add(name)
 

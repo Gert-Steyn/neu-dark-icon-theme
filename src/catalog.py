@@ -106,7 +106,7 @@ add("apps", "utilities-system-monitor", "monitor", "tile", "org.kde.plasma-syste
     "plasma-systemmonitor", "org.kde.ksysguard")
 add("apps", "plasmadiscover", "bag", "tile", "org.kde.discover", "system-software-install", "muondiscover")
 add("apps", "hwinfo", "chip", "tile", "org.kde.kinfocenter", "kinfocenter", "preferences-system-hardware")
-add("apps", "help-browser", "help", "tile", "khelpcenter", "org.kde.khelpcenter", "help-contents")
+add("apps", "help-browser", "help", "tile", "khelpcenter", "org.kde.khelpcenter")
 add("apps", "krunner", "search", "tile", "org.kde.krunner", "system-search-app")
 add("apps", "partitionmanager", "pie", "tile", "org.kde.partitionmanager", "gparted", "filelight",
     "org.kde.filelight")
@@ -128,7 +128,7 @@ add("actions", "system-suspend", "suspend", "plate", "system-sleep")
 add("actions", "system-suspend-hibernate", "hibernate", "plate", "system-hibernate")
 add("actions", "system-switch-user", "users", "plate", "system-users")
 add("actions", "system-search", "search", "line", "search", "edit-find")
-add("status", "notifications", "bell", "line", "notification-inactive", "preferences-desktop-notification-bell")
+add("status", "notifications", "bell", "line", "notification-inactive")
 add("status", "notification-active", "bell-active", "line", "notification-new")
 add("status", "notifications-disabled", "bell-off", "line", "notification-disabled")
 add("status", "notification-empty", "bell", "line", "notification-progress-inactive")
@@ -253,6 +253,174 @@ P2 = [
 for name, glyph, *aliases in P2:
     add("preferences", name, glyph, "tile", *aliases)
 
+
+# ------------------------------------------- phase 3: toolbar actions ---
+# Ranked by how many installed programs reference each name; line icons at
+# every size, monochrome (a toolbar is a row of similar things).
+P3 = [
+    # edit
+    ("list-add", "plus", "add", "gtk-add", "value-increase", "entry-new", "edit-add", "zoom-in-large"),
+    ("list-remove", "minus", "remove", "gtk-remove", "value-decrease", "entry-delete"),
+    ("edit-copy", "copy", "edit-copy-path", "edit-duplicate", "gtk-copy", "copy"),
+    ("edit-cut", "cut", "gtk-cut"),
+    ("edit-paste", "clipboard", "gtk-paste", "edit-paste-as"),
+    ("edit-delete", "trash", "delete", "gtk-delete", "edit-delete-shred", "trash-empty", "edit-trash"),
+    ("edit-delete-remove", "x", "window-close", "dialog-close", "tab-close-other", "gtk-close", "gtk-no",
+     "edit-clear-locationbar-rtl", "remove-symbolic-x", "mark-close"),
+    ("dialog-cancel", "none", "edit-none", "gtk-cancel", "action-unavailable"),
+    ("dialog-ok", "check", "dialog-ok-apply", "gtk-ok", "gtk-yes", "checkmark", "gtk-apply", "object-select"),
+    ("edit-rename", "rename", "edit-field"),
+    ("document-edit", "pencil", "entry-edit", "edit-entry", "edit", "document-edit-sign", "edit-image"),
+    ("edit-undo", "undo", "gtk-undo", "edit-undo-history"),
+    ("edit-redo", "redo", "gtk-redo"),
+    ("edit-clear", "eraser", "edit-clear-all", "edit-clear-history", "edit-clear-list", "edit-clear-locationbar",
+     "edit-clear-locationbar-ltr"),
+    ("edit-reset", "backup", "document-revert", "view-history", "document-open-recent-history"),
+    ("edit-select-all", "select-all", "edit-select", "edit-select-invert", "edit-select-none"),
+    ("edit-find-replace", "find-replace"),
+    ("process-stop", "stop", "gtk-stop", "media-playback-stop-process"),
+    ("application-menu", "menu", "open-menu", "open-menu-symbolic-alt", "hamburger-menu"),
+    ("view-more", "dots-h", "view-more-horizontal", "overflow-menu-horizontal"),
+    ("view-more-vertical", "dots-v", "overflow-menu", "overflow-menu-vertical"),
+    # documents
+    ("document-new", "doc-new", "gtk-new", "file-new", "window-new-document"),
+    ("document-open", "folder-open", "gtk-open", "document-open-folder", "project-open", "fileopen"),
+    ("document-open-recent", "recent"),
+    ("document-open-remote", "globe", "internet-services", "network-server-remote"),
+    ("document-save", "floppy", "gtk-save", "document-save-all", "filesave"),
+    ("document-save-as", "save-as", "gtk-save-as", "document-save-as-template"),
+    ("document-close", "doc-close"),
+    ("document-properties", "doc-props", "gtk-properties", "help-about", "help-about-symbolic", "dialog-information-action"),
+    ("document-export", "doc-export", "document-send-to"),
+    ("document-import", "doc-import"),
+    ("document-preview", "doc-preview", "document-print-preview", "gtk-print-preview"),
+    ("document-print", "printer", "gtk-print", "printer-print"),
+    ("document-send", "send", "mail-send", "document-send-rtl"),
+    ("document-share", "share", "emblem-shared", "send-to"),
+    ("folder-new", "folder-new", "folder-add"),
+    ("bookmark-new", "bookmark-new", "bookmark-add", "bookmark-new-list"),
+    ("bookmark-remove", "bookmark-remove", "bookmark-delete"),
+    ("tag", "tag", "tag-symbolic-alt", "tags"),
+    ("tag-new", "tag-new", "tag-add"),
+    # view
+    ("view-refresh", "sync", "reload", "gtk-refresh", "view-reload"),
+    ("view-fullscreen", "fullscreen", "window-maximize", "zoom-fullscreen"),
+    ("view-restore", "restore", "window-restore", "view-fullscreen-exit", "window-unmaximize"),
+    ("view-list-tree", "list-tree", "view-group", "view-list-group"),
+    ("view-list-icons", "list-icons", "view-grid", "view-app-grid"),
+    ("view-list-details", "list-details", "view-list-compact"),
+    ("view-list-text", "list-text", "view-list"),
+    ("view-file-columns", "columns", "view-column", "view-split-left-right-3"),
+    ("view-sidetree", "sidebar", "sidebar-show", "view-left-new"),
+    ("sidebar-collapse-left", "sidebar-collapse", "view-left-close", "sidebar-collapse"),
+    ("sidebar-expand-left", "sidebar-expand", "sidebar-expand"),
+    ("sidebar-collapse-right", "sidebar-r-collapse", "view-right-close"),
+    ("sidebar-expand-right", "sidebar-r-expand", "view-right-new"),
+    ("view-split-left-right", "split-lr", "view-dual", "view-dual-symbolic-alt"),
+    ("view-split-top-bottom", "split-tb"),
+    ("view-sort", "sort", "view-sort-ascending", "view-sort-ascending-name"),
+    ("view-sort-descending", "sort-desc", "view-sort-descending-name"),
+    ("view-filter", "filter", "filter-symbolic-alt", "edit-filter"),
+    ("view-visible", "eye", "view-preview", "visibility", "password-show-on", "object-visible"),
+    ("view-hidden", "eye-off", "password-show-off", "visibility-hidden", "object-hidden"),
+    ("zoom-in", "zoom-in", "gtk-zoom-in", "zoom-in-symbolic-alt"),
+    ("zoom-out", "zoom-out", "gtk-zoom-out"),
+    ("zoom-original", "zoom-original", "gtk-zoom-100", "zoom-1"),
+    ("zoom-fit-best", "zoom-fit", "zoom-fit-page", "zoom-fit-width", "zoom-fit-height", "gtk-zoom-fit",
+     "zoom-select"),
+    # windows & tabs
+    ("window-new", "window-new", "window-duplicate"),
+    ("tab-new", "tab-new", "tab-new-background", "tab-duplicate"),
+    ("tab-close", "tab-close"),
+    ("tab-detach", "tab-detach", "window-detach"),
+    ("window-pin", "pin", "pin", "emblem-pin"),
+    ("window-unpin", "unpin", "unpin"),
+    ("window-minimize", "chev-down", "go-down-minimize"),
+    ("window-keep-above", "keep-above"),
+    ("window-keep-below", "keep-below"),
+    ("virtual-desktops", "virtual", "view-virtual-desktops"),
+    ("swap-panels", "swap", "exchange-positions", "object-swap"),
+    # navigation & misc
+    ("go-home", "home", "gtk-home", "user-home-symbolic-alt"),
+    ("go-jump", "jump", "go-jump-definition", "go-jump-locationbar"),
+    ("go-first", "go-first", "go-first-view", "go-first-view-page", "media-skip-backward-first"),
+    ("go-last", "go-last", "go-last-view", "go-last-view-page"),
+    ("go-top", "go-top"),
+    ("go-bottom", "go-bottom"),
+    ("network-connect", "link", "insert-link", "edit-link", "link-symbolic-alt"),
+    ("network-disconnect", "unlink", "remove-link", "edit-unlink"),
+    ("object-locked", "lock", "lock-symbolic-alt", "document-encrypt", "document-encrypted"),
+    ("object-unlocked", "unlock", "document-decrypt", "unlock"),
+    ("settings-configure", "gear", "configure-toolbars", "document-properties-gear"),
+    ("configure-shortcuts", "shortcuts", "input-keyboard-shortcut"),
+    ("tools-report-bug", "bug", "debug-run", "tools-debug"),
+    ("tools-wizard", "effects", "wizard"),
+    ("system-upgrade", "update", "system-software-update-action"),
+    ("help-contents", "help", "help-browser-symbolic-alt", "help-faq"),
+    ("auto-type", "keyboard"),
+    # media
+    ("media-playback-start", "play-o", "media-play", "gtk-media-play-ltr", "media-playback-playing-action"),
+    ("media-playback-pause", "pause-o", "media-pause", "gtk-media-pause"),
+    ("media-playback-stop", "stopped", "media-stop", "gtk-media-stop"),
+    ("media-skip-forward", "skip-fwd", "gtk-media-next-ltr", "media-next"),
+    ("media-skip-backward", "skip-back", "gtk-media-previous-ltr", "media-previous"),
+    ("media-seek-forward", "seek-fwd", "gtk-media-forward-ltr"),
+    ("media-seek-backward", "seek-back", "gtk-media-rewind-ltr"),
+    ("media-record", "record", "gtk-media-record"),
+    ("media-playlist-repeat", "repeat", "media-repeat-all", "media-playlist-repeat-amarok"),
+    ("media-playlist-repeat-song", "repeat-one", "media-repeat-single"),
+    ("media-playlist-shuffle", "shuffle", "media-random-tracks-amarok", "randomize"),
+    ("media-album-cover", "optical", "media-album-cover-manager-amarok"),
+    ("player-volume", "volume:3"),
+    ("player-volume-muted", "volume:0"),
+    ("irc-voice", "microphone"),
+    # formatting & drawing
+    ("format-text-bold", "bold", "gtk-bold"),
+    ("format-text-italic", "italic", "gtk-italic"),
+    ("format-text-underline", "underline", "gtk-underline"),
+    ("format-text-strikethrough", "strike", "gtk-strikethrough"),
+    ("format-text-superscript", "superscript"),
+    ("format-text-subscript", "subscript"),
+    ("format-justify-left", "align-left", "gtk-justify-left"),
+    ("format-justify-center", "align-center", "gtk-justify-center"),
+    ("format-justify-right", "align-right", "gtk-justify-right"),
+    ("format-justify-fill", "align-fill", "gtk-justify-fill"),
+    ("format-indent-more", "indent-more", "gtk-indent-ltr"),
+    ("format-indent-less", "indent-less", "gtk-unindent-ltr"),
+    ("format-font-size-more", "font-bigger", "zoom-in-text"),
+    ("format-font-size-less", "font-smaller", "zoom-out-text"),
+    ("insert-text", "text", "draw-text", "format-text-symbol", "text-field"),
+    ("character-set", "omega", "insert-special-character"),
+    ("color-picker", "dropper", "color-picker-white", "color-picker-black", "color-picker-grey"),
+    ("draw-highlight", "highlighter", "format-text-color-highlight"),
+    ("draw-freehand", "freehand", "draw-path"),
+    ("draw-brush", "brush", "draw-paintbrush"),
+    ("draw-arrow", "arrow-diag", "draw-arrow-forward"),
+    ("transform-move", "move", "transform-browse", "object-move"),
+    ("transform-scale", "scale", "transform-resize"),
+    ("transform-crop", "crop", "transform-crop-and-resize", "image-crop"),
+    ("object-rotate-right", "rotate-right", "transform-rotate", "rotation-right"),
+    ("object-rotate-left", "rotate-left", "rotation-left"),
+    ("object-flip-horizontal", "flip-h", "transform-flip-horizontal"),
+    ("object-flip-vertical", "flip-v", "transform-flip-vertical"),
+    # code, vcs, archives, input
+    ("code-block", "braces", "code-context", "code-typedef", "code-context-symbolic-alt", "dialog-scripts",
+     "text-x-script-action"),
+    ("code-class", "cube", "code-struct", "code-variable-class", "package", "package-x-generic-action"),
+    ("code-function", "function", "code-method"),
+    ("code-variable", "variable"),
+    ("vcs-diff", "diff", "document-compare"),
+    ("vcs-commit", "commit", "vcs-commit-cvs-cervisia"),
+    ("run-build", "hammer", "run-build-configure", "run-build-install", "run-build-clean"),
+    ("archive-extract", "archive-extract", "extract-archive"),
+    ("archive-insert", "archive-insert", "archive-insert-directory", "archive-insert-file"),
+    ("input-mouse-click-left", "mouse-left"),
+    ("input-mouse-click-right", "mouse-right"),
+    ("input-mouse-click-middle", "mouse-middle"),
+]
+for name, glyph, *aliases in P3:
+    add("actions", name, glyph, "line", *aliases)
+
 # ---------------------------------------------------------------- status ---
 # Status icons are mapped by rule from Breeze's own name list, so every
 # variant the tray applets ask for (battery-070-charging-profile-balanced …)
@@ -272,7 +440,7 @@ STATUS_FIXED = {
     "network-wireless-disconnected": "wifi:0:off", "network-wireless-off": "wifi:0:off",
     "network-wireless-acquiring": "wifi:2", "network-wireless-available": "wifi:4",
     "network-wireless-on": "wifi:4", "nm-no-connection": "wifi:0:off",
-    "network-wired": "wired:on", "network-wired-activated": "wired:on",
+    "network-wired-activated": "wired:on",
     "network-wired-activated-limited": "wired:on", "network-wired-activated-locked": "wired:on",
     "network-wired-available": "wired:on", "nm-device-wired": "wired:on",
     "network-wired-disconnected": "wired:off", "network-wired-unavailable": "wired:off",
@@ -300,7 +468,7 @@ STATUS_FIXED = {
     "input-touchpad-off": "touchpad-off", "touchpad_disabled": "touchpad-off",
     "keyboard-layout": "keyboard", "input-keyboard-virtual-on": "keyboard",
     "input-keyboard-virtual-off": "keyboard",
-    "kdeconnect-tray": "kdeconnect", "klipper-symbolic": "clipboard", "device-notifier-symbolic": "eject",
+    "kdeconnect-tray": "kdeconnect", "klipper-symbolic": "clipboard",
     "disk-quota": "harddisk", "disk-quota-low": "harddisk", "disk-quota-high": "harddisk",
     "disk-quota-critical": "harddisk",
     "temperature-cold": "thermo-cold", "temperature-normal": "thermo-normal", "temperature-warm": "thermo-warm",
@@ -371,6 +539,9 @@ def status_entries(breeze_dir="/usr/share/icons/breeze-dark"):
             continue
         names.add(n.removesuffix("-symbolic"))
     names |= set(STATUS_FIXED)
+    # names the hand-written entries already define stay with them
+    taken = {n for _, name, _, _, al in ENTRIES for n in [name] + al}
+    names -= taken
     by_glyph = {}
     for n in sorted(names):
         g = status_glyph(n)
