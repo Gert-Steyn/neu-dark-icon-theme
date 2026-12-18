@@ -24,6 +24,9 @@ sys.path.insert(0, str(ROOT / "src"))
 from glyphs import resolve  # noqa: E402
 import catalog  # noqa: E402
 import mimes  # noqa: E402
+import applogos  # noqa: E402
+
+APP_LOGOS = True
 
 THEME_DIR = "NeuDark"
 THEME_NAME = "Neu Dark"
@@ -243,10 +246,30 @@ def large_svg(elems, style, scheme, name):
 
 
 # ------------------------------------------------------------------ build ---
-def entries():
+def entries(app_logos=None):
     base = catalog.ENTRIES + catalog.status_entries()
     taken = {n for _, name, _, _, al in base for n in [name] + al}
-    return base + mimes.mime_entries(taken)
+    base = base + mimes.mime_entries(taken)
+    if APP_LOGOS if app_logos is None else app_logos:
+        taken = {n for _, name, _, _, al in base for n in [name] + al}
+        base = base + applogos.entries(taken)
+    return base
+
+
+# ------------------------------------------------------------ app logos ---
+def logo_small_svg(uri, px):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+            f'width="{px}" height="{px}" viewBox="0 0 24 24">\n'
+            f' <image x="1" y="1" width="22" height="22" xlink:href="{uri}"/>\n</svg>\n')
+
+
+def logo_tile_svg(uri):
+    shape = '<rect x="8" y="6" width="48" height="48" rx="14"/>'
+    parts, d = raised(shape, 6, 54, "t")
+    return ('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" '
+            'width="64" height="64" viewBox="0 0 64 64">\n <defs>\n  ' + d + '\n </defs>\n '
+            + "\n ".join(parts)
+            + f'\n <image x="16.5" y="14.5" width="31" height="31" xlink:href="{uri}"/>\n</svg>\n')
 
 
 def write_svg(path, svg):
@@ -272,6 +295,21 @@ def build(out, scheme):
     for ctx, name, gkey, style, aliases in entries():
         if name in seen:
             raise SystemExit(f"duplicate icon name: {name} ({ctx}) is already an icon or alias")
+        if style == "logo":
+            src = Path(gkey.removeprefix("logo:"))
+            small_uri, large_uri = applogos.png_data_uri(src, 44), applogos.png_data_uri(src, 128)
+            if not (small_uri and large_uri):
+                continue
+            for px in SMALL_SW:
+                d = out / ctx / str(px)
+                d.mkdir(parents=True, exist_ok=True)
+                write_svg(d / f"{name}.svg", logo_small_svg(small_uri, px))
+            d64 = out / ctx / str(LARGE_REAL)
+            d64.mkdir(parents=True, exist_ok=True)
+            write_svg(d64 / f"{name}.svg", logo_tile_svg(large_uri))
+            count["logos"] = count.get("logos", 0) + 1
+            seen.add(name)
+            continue  # no -symbolic aliases: the app's own symbolic icon still applies
         if gkey:
             elems = resolve(gkey)
         elif style == "doc":
@@ -367,9 +405,12 @@ ScaledDirectories={",".join(scaled)}
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / THEME_DIR))
+    ap.add_argument("--no-app-logos", action="store_true",
+                    help="do not wrap installed third-party app icons on tiles")
     ap.add_argument("--large-scheme", default="grad-main", choices=["grad-main", "grad-accent"],
                     help="on tiles, paint the main lines (grad-main) or only the accents (grad-accent) "
                          "with the gradient; the rest is white")
     a = ap.parse_args()
+    APP_LOGOS = not a.no_app_logos
     c = build(Path(a.out), a.large_scheme)
-    print(f"built {c['icons']} icons + {c['aliases']} aliases into {a.out}")
+    print(f"built {c['icons']} icons + {c.get('logos', 0)} app logos + {c['aliases']} aliases into {a.out}")

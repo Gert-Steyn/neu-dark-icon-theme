@@ -32,6 +32,8 @@ def main():
     ap.add_argument("--bg", default="#292c31")
     ap.add_argument("--only", help="comma separated contexts")
     ap.add_argument("--max", type=int, default=0, help="max icons per section (0 = all)")
+    ap.add_argument("--app-logos", action="store_true",
+                    help="include the locally wrapped third-party app logos (keep that image out of git)")
     a = ap.parse_args()
     app = QGuiApplication(sys.argv)  # noqa: F841
     theme = Path(a.theme)
@@ -41,7 +43,7 @@ def main():
     for ctx, title in SECTIONS:
         if want and ctx not in want:
             continue
-        names = [n for c, n, *_ in build.entries() if c == ctx]
+        names = [n for c, n, *_ in build.entries(app_logos=a.app_logos) if c == ctx]
         if a.max:
             names = names[: a.max]
         rows.append((ctx, title, names))
