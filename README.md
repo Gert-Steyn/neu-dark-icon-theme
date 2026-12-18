@@ -120,7 +120,7 @@ NOTE: The theme does not use filters for shadows and glows. It uses layers of tr
 The work has these phases:
 
 1. System icons: places, devices, system applications, session actions and tray status. This phase is complete.
-2. System Settings categories (`preferences-*`).
+2. System Settings icons: modules, categories and Info Center pages (`preferences-*`). This phase is complete.
 3. Toolbar actions (`edit-*`, `document-*`, `go-*`, `view-*`).
 4. File type icons (`mimetypes`).
 5. Icons for common applications from other developers.

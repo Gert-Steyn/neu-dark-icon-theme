@@ -153,6 +153,106 @@ add("actions", "go-previous", "go-previous", "line", "go-previous-context", "go-
     "go-previous-view-page")
 
 
+
+# ------------------------------------------ phase 2: System Settings ---
+# Module icons (KCM metadata), sidebar categories and Info Center pages.
+P2 = [
+    # appearance
+    ("preferences-desktop-theme-global", "palette", "preferences-desktop-theme", "preferences-desktop-theme-applications-global"),
+    ("preferences-desktop-color", "colors", "preferences-desktop-display-color", "color-management", "preferences-desktop-colors"),
+    ("preferences-desktop-plasma-theme", "plasma-theme", "preferences-desktop-plasma", "plasma", "plasmashell"),
+    ("preferences-desktop-theme-applications", "app-style", "preferences-gtk-config", "gtkconfig", "kde-gtk-config"),
+    ("preferences-desktop-theme-windowdecorations", "window", "preferences-system-windows", "kwin", "wayland", "xorg"),
+    ("preferences-desktop-icons", "icons"),
+    ("preferences-desktop-cursors", "cursor"),
+    ("preferences-desktop-font", "font"),
+    ("preferences-desktop-font-installer", "font-install"),
+    ("preferences-system-splash", "splash"),
+    ("preferences-desktop-wallpaper", "wallpaper"),
+    ("preferences-desktop-animations", "animations"),
+    ("preferences-desktop-effects", "effects"),
+    ("emblem-music", "music", "preferences-desktop-sound-theme"),
+    # workspace
+    ("preferences-desktop", "sliders", "preferences", "preferences-desktop-workspace"),
+    ("preferences-desktop-activities", "activities"),
+    ("preferences-desktop-virtual", "virtual"),
+    ("preferences-desktop-notification-bell", "bell", "preferences-desktop-notification"),
+    ("preferences-desktop-search", "search", "plasma-search", "kcm_plasmasearch"),
+    ("preferences-desktop-baloo", "search-doc"),
+    ("preferences-desktop-gestures-screenedges", "screenedges"),
+    ("preferences-desktop-gestures-touch", "gestures"),
+    ("preferences-system-login", "login"),
+    ("preferences-system-session-services", "services", "preferences-system-services", "kded5", "kded"),
+    ("system-run", "rocket", "preferences-system-startup", "kcm_autostart"),
+    ("preferences-system-windows-actions", "window-actions", "preferences-system-windows-behavior",
+     "preferences-system-windows-move"),
+    ("preferences-system-tabbox", "tabbox", "preferences-desktop-navigation", "preferences-tabs"),
+    ("preferences-web-browser-shortcuts", "web-shortcuts"),
+    ("preferences-desktop-launch-feedback", "cursor"),
+    ("preferences-desktop-screensaver", "screensaver"),
+    ("preferences-desktop-menu-edit", "menu-edit", "kmenuedit"),
+    ("preferences-desktop-emoticons", "emoticons", "face-smile"),
+    ("preferences-desktop-text-to-speech", "speech"),
+    # applications
+    ("applications-all", "apps-grid", "applications-other", "preferences-desktop-applications"),
+    ("preferences-desktop-default-applications", "default-apps"),
+    ("preferences-desktop-filetype-association", "filetypes", "preferences-document"),
+    ("preferences-plugin", "puzzle", "preferences-other-plugins"),
+    ("preferences-other", "more"),
+    # security & privacy
+    ("preferences-security", "security", "preferences-security-apparmor", "preferences-system-privacy"),
+    ("preferences-security-firewall", "firewall"),
+    ("preferences-desktop-user-password", "screenlock"),
+    ("preferences-desktop-feedback", "feedback"),
+    ("preferences-desktop-cryptography", "key", "preferences-security-kerberos"),
+    ("preferences-online-accounts", "accounts"),
+    ("preferences-system-users", "users", "preferences-system-user-sudo"),
+    ("preferences-desktop-user", "user-settings", "preferences-desktop-personal"),
+    # region
+    ("preferences-desktop-locale", "flag", "preferences-desktop-regional", "applications-education-language"),
+    ("preferences-system-time", "recent", "preferences-system-recent-files"),
+    ("tools-check-spelling", "spelling", "preferences-spellcheck"),
+    ("lighttable", "daynight", "preferences-desktop-daynight"),
+    # hardware
+    ("preferences-desktop-peripherals", "plug", "preferences-devices-tree"),
+    ("preferences-desktop-display", "computer", "preferences-desktop-monitor"),
+    ("preferences-desktop-display-randr", "displays"),
+    ("preferences-desktop-mouse", "mouse", "preferences-scroll"),
+    ("preferences-desktop-touchpad", "touchpad"),
+    ("preferences-desktop-keyboard", "keyboard", "preferences-desktop-keyboard-layout"),
+    ("preferences-desktop-keyboard-shortcut", "shortcuts", "preferences-desktop-keyboard-shortcuts"),
+    ("preferences-desktop-tablet", "pen-tablet"),
+    ("preferences-desktop-touchscreen", "touchscreen"),
+    ("preferences-desktop-gaming", "gamepad"),
+    ("preferences-desktop-accessibility", "a11y", "kaccess", "preferences-desktop-accessibility-simple"),
+    ("preferences-desktop-multimedia", "multimedia", "mediacontrol"),
+    ("preferences-desktop-sound", "sound-theme"),
+    ("preferences-system-bluetooth", "bluetooth-settings", "preferences-system-bluetooth-inactive"),
+    ("preferences-desktop-thunderbolt", "bolt"),
+    ("preferences-system-power-management", "power-mgmt", "preferences-system-power", "powermanagement"),
+    ("preferences-system-disks", "disks", "preferences-system-backup-disks"),
+    ("preferences-devices-printer", "printer"),
+    ("preferences-devices-scanner", "scanner"),
+    ("preferences-system-performance", "speedometer"),
+    ("preferences-system-backup", "backup"),
+    ("preferences-kde-connect", "kdeconnect"),
+    # network
+    ("preferences-system-network", "network-settings", "preferences-system-network-connection"),
+    ("preferences-system-network-proxy", "proxy"),
+    ("preferences-system-network-sharing", "share", "preferences-system-network-share",
+     "preferences-system-network-share-windows"),
+    ("preferences-system-network-vpn", "vpn"),
+    ("preferences-system-network-ethernet", "network"),
+    # info center
+    ("preferences-devices-cpu", "chip", "cpu"),
+    ("memory", "memory", "preferences-devices-memory"),
+    ("network-card", "netcard"),
+    ("battery", "battery:80", "preferences-devices-battery"),
+    ("ktip", "bulb", "help-hint"),
+]
+for name, glyph, *aliases in P2:
+    add("preferences", name, glyph, "tile", *aliases)
+
 # ---------------------------------------------------------------- status ---
 # Status icons are mapped by rule from Breeze's own name list, so every
 # variant the tray applets ask for (battery-070-charging-profile-balanced …)

@@ -31,7 +31,8 @@ PINK, VIOLET, BLUE = "#dc5cff", "#8b52ff", "#2a6bff"
 TEXT, BG = "#f4f5f7", "#292c31"
 
 CONTEXTS = {"places": "Places", "devices": "Devices", "status": "Status",
-            "apps": "Applications", "actions": "Actions"}
+            "apps": "Applications", "actions": "Actions",
+            "preferences": "Applications"}
 # contexts whose small icons keep gradient accents
 SMALL_ACCENT = {"status"}
 
