@@ -23,6 +23,7 @@ sys.path.insert(0, str(ROOT / "src"))
 
 from glyphs import resolve  # noqa: E402
 import catalog  # noqa: E402
+import mimes  # noqa: E402
 
 THEME_DIR = "NeuDark"
 THEME_NAME = "Neu Dark"
@@ -32,7 +33,7 @@ TEXT, BG = "#f4f5f7", "#292c31"
 
 CONTEXTS = {"places": "Places", "devices": "Devices", "status": "Status",
             "apps": "Applications", "actions": "Actions",
-            "preferences": "Applications"}
+            "preferences": "Applications", "mimetypes": "MimeTypes"}
 # contexts whose small icons keep gradient accents
 SMALL_ACCENT = {"status"}
 
@@ -197,6 +198,18 @@ def large_svg(elems, style, scheme, name):
         body.append('<circle cx="32" cy="30" r="24" style="fill:url(#pg)"/>')
         body.append('<circle cx="32" cy="30" r="23.5" style="fill:none;stroke:url(#pr);stroke-width:1"/>')
         body.append(glyph_group(elems, 32, 30, 1.25, 2.0, scheme, white=True))
+    elif style == "doc":
+        sheet = '<path d="M17 5h21l12 12v35a5 5 0 0 1-5 5H17a5 5 0 0 1-5-5V10a5 5 0 0 1 5-5z"/>'
+        parts, d = raised(sheet, 5, 57, "d")
+        body += parts
+        defs.append(d)
+        defs.append('<linearGradient id="fold" gradientUnits="userSpaceOnUse" x1="38" y1="5" x2="48" y2="15">'
+                    '<stop offset="0" stop-color="#4b5058"/><stop offset="1" stop-color="#33363c"/></linearGradient>')
+        body.append('<path d="M38 5v8a4 4 0 0 0 4 4h8" style="fill:#000;fill-opacity:.25;stroke:none" '
+                    'transform="translate(-.6 1.2)"/>')
+        body.append('<path d="M38 5v8a4 4 0 0 0 4 4h8z" style="fill:url(#fold);stroke:none"/>')
+        if elems:
+            body.append(glyph_group(elems, 31, 36, 0.95, 2.1, "grad-accent"))
     elif style == "folder":
         special = bool(elems)
         defs.append('<linearGradient id="fb" gradientUnits="userSpaceOnUse" x1="0" y1="11" x2="0" y2="45">'
@@ -231,7 +244,9 @@ def large_svg(elems, style, scheme, name):
 
 # ------------------------------------------------------------------ build ---
 def entries():
-    return catalog.ENTRIES + catalog.status_entries()
+    base = catalog.ENTRIES + catalog.status_entries()
+    taken = {n for _, name, _, _, al in base for n in [name] + al}
+    return base + mimes.mime_entries(taken)
 
 
 def write_svg(path, svg):
@@ -257,7 +272,12 @@ def build(out, scheme):
     for ctx, name, gkey, style, aliases in entries():
         if name in seen:
             raise SystemExit(f"duplicate icon name: {name} ({ctx}) is already an icon or alias")
-        elems = resolve(gkey) if gkey else resolve("folder" if name == "folder" else "folder-open")
+        if gkey:
+            elems = resolve(gkey)
+        elif style == "doc":
+            elems = resolve("file")
+        else:
+            elems = resolve("folder" if name == "folder" else "folder-open")
         accent = ctx in SMALL_ACCENT
         primary = style == "primary"
         for px, sw in SMALL_SW.items():

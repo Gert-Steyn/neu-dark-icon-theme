@@ -17,6 +17,7 @@ If the theme does not contain an icon, KDE Plasma uses the Breeze Dark icon (`In
 |---|---|
 | `src/glyphs.py` | The glyphs. Each glyph is on a 24 × 24 grid as a list of `(role, svg)` pairs. |
 | `src/catalog.py` | The icon names. Each name has a glyph, a large style and aliases. Rules find the status icon names in the Breeze name list. |
+| `src/mimes.py` | The file type rules. Each rule sorts Breeze file type names into one family. Each family has one icon. |
 | `build.py` | The build script. It writes the SVG files, the alias links, the size folders and `index.theme` into `NeuDark/`. |
 | `preview.py` | The preview script. It makes a contact sheet in `preview/`. It uses QtSvg, which is the same renderer as KDE Plasma. |
 
@@ -122,5 +123,5 @@ The work has these phases:
 1. System icons: places, devices, system applications, session actions and tray status. This phase is complete.
 2. System Settings icons: modules, categories and Info Center pages (`preferences-*`). This phase is complete.
 3. Toolbar action icons (`edit-*`, `document-*`, `view-*`, `media-*`, `format-*`). The set contains the names that two or more installed programs use. This phase is complete.
-4. File type icons (`mimetypes`).
+4. File type icons (`mimetypes`). Rules sort each file type into one of 38 families. All 1112 file types in the MIME database use a Neu Dark icon. This phase is complete.
 5. Icons for common applications from other developers.

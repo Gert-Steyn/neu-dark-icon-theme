@@ -21,7 +21,8 @@ sys.path.insert(0, str(ROOT))
 import build  # noqa: E402
 
 SECTIONS = [("places", "Places"), ("devices", "Devices"), ("apps", "Apps"), ("preferences", "System Settings"),
-            ("actions", "Session & actions"), ("status", "Status (tray)")]
+            ("actions", "Session & actions"), ("status", "Status (tray)"),
+            ("mimetypes", "File types")]
 
 
 def main():
