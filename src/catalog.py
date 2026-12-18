@@ -421,6 +421,69 @@ P3 = [
 for name, glyph, *aliases in P3:
     add("actions", name, glyph, "line", *aliases)
 
+# ------------------------------------------- phase 5: third-party apps ---
+# Our own drawings that read as each app; not copies of the logo artwork.
+# Installed apps with no entry here still get their own icon on a tile
+# (src/applogos.py).
+A = [
+    ("steam", "steam", "steam-native", "steam-runtime", "com.valvesoftware.Steam"),
+    ("com.heroicgameslauncher.hgl", "heroic", "heroic-games-launcher"),
+    ("net.lutris.Lutris", "lutris"),
+    ("io.github.Faugus.faugus-launcher", "faugus", "faugus-launcher"),
+    ("tuxblox", "roblox", "roblox-studio", "org.vinegarhq.Sober", "org.vinegarhq.Vinegar"),
+    ("net.davidotek.pupgui2", "protonup", "protonup-qt"),
+    ("wine", "wine", "protontricks", "com.github.Matoking.protontricks", "wine-winecfg", "winecfg"),
+    ("winetricks", "winetricks"),
+    ("io.github.benjamimgois.goverlay", "goverlay", "goverlay"),
+    ("discord", "discord", "com.discordapp.Discord", "discord-canary", "vesktop", "dev.vencord.Vesktop"),
+    ("spotify-launcher", "spotify", "spotify", "spotify-client", "com.spotify.Client"),
+    ("com.google.Chrome", "chrome", "google-chrome", "google-chrome-stable", "chromium",
+     "chromium-browser", "org.chromium.Chromium"),
+    ("mpv", "mpv", "io.mpv.Mpv"),
+    ("haruna", "haruna", "org.kde.haruna"),
+    ("obsidian", "obsidian", "md.obsidian.Obsidian"),
+    ("claude-desktop", "claude", "claude", "com.anthropic.claude"),
+    ("rusty-downloader_1.1.0_amd64", "download-gear", "rusty-downloader"),
+    ("ferriteflix_2.0.0_amd64", "ferriteflix", "ferriteflix"),
+    ("Alacritty", "alacritty", "alacritty", "com.alacritty.Alacritty"),
+    ("gvim", "vim", "vim", "org.vim.Vim"),
+    ("micro", "micro"),
+    ("kate", "kate", "org.kde.kate"),
+    ("kwrite", "kwrite", "org.kde.kwrite"),
+    ("org.gnome.Meld", "meld", "meld"),
+    ("gwenview", "gwenview", "org.kde.gwenview"),
+    ("accessories-calculator", "calculator", "org.kde.kcalc", "kcalc", "org.gnome.Calculator",
+     "gnome-calculator"),
+    ("assistant", "qt-assistant", "assistant6", "assistant-qt5"),
+    ("designer", "qt-designer", "designer6", "designer-qt5", "QtProject-designer"),
+    ("linguist", "qt-linguist", "linguist6", "linguist-qt5"),
+    ("qdbusviewer", "qt-dbusviewer", "qdbusviewer6"),
+    ("qv4l2", "qt-v4l2"),
+    ("qvidcap", "qt-vidcap"),
+    ("btop", "btop"),
+    ("btrfs-assistant", "btrfs"),
+    ("org.cachyos.hello", "cachyos", "cachyos-hello", "cachyos"),
+    ("cachyos-pi", "cachyos-package"),
+    ("org.cachyos.KernelManager", "kernel-manager"),
+    ("org.cachyos.scx-manager", "scheduler", "scx-manager"),
+    ("LimineSnapperSync", "snapshot-restore", "limine-snapper-sync"),
+    ("shelly", "shell"),
+    ("kvantum", "kvantum"),
+    ("keepassxc", "keepass", "org.keepassxc.KeePassXC", "keepassxc-locked", "keepassxc-unlocked"),
+    ("org.pulseaudio.pavucontrol", "volume-knob", "pavucontrol"),
+    ("hwloc", "topology", "lstopo"),
+    ("vkcube", "vkcube", "vkcubepp", "vulkan"),
+    ("fizz_control-x86_64", "fizz", "fizz-control"),
+    ("org.waywallen.waywallen", "wallpaper", "waywallen"),
+]
+for name, glyph, *aliases in A:
+    add("apps", name, glyph, "tile", *[a for a in aliases if a != name])
+
+# every name of the redrawn apps; the "App Logos" theme shows the app's own
+# icon on a tile for each of these names instead
+THIRD_PARTY = [name for name, _glyph, *aliases in A for name in [name, *aliases]]
+
+
 # ---------------------------------------------------------------- status ---
 # Status icons are mapped by rule from Breeze's own name list, so every
 # variant the tray applets ask for (battery-070-charging-profile-balanced …)

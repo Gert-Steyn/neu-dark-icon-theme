@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build the Neu Dark KDE icon theme into ./NeuDark.
+"""Build the Neu Dark KDE icon themes into ./NeuDark and ./NeuDark-Logos.
 
-    python3 build.py            # build
+    python3 build.py            # build both themes
     python3 build.py --large-scheme grad-accent   # try the other tile colouring
 
 Small sizes (16/22/24) are monochrome line icons that follow the Plasma
@@ -30,6 +30,9 @@ APP_LOGOS = True
 
 THEME_DIR = "NeuDark"
 THEME_NAME = "Neu Dark"
+LOGOS_DIR = "NeuDark-Logos"
+LOGOS_NAME = "Neu Dark (App Logos)"
+COMMENT = "Dark neumorphic icons: charcoal surfaces, magenta to blue gradient accents"
 
 PINK, VIOLET, BLUE = "#dc5cff", "#8b52ff", "#2a6bff"
 TEXT, BG = "#f4f5f7", "#292c31"
@@ -286,6 +289,41 @@ def write_link(dirpath, alias, target):
     return True
 
 
+def write_logo(out, ctx, name, src):
+    """The app's own icon: alone at 16/22 px, on a raised tile at 32 px and up."""
+    small_uri, large_uri = applogos.png_data_uri(src, 44), applogos.png_data_uri(src, 128)
+    if not (small_uri and large_uri):
+        return False
+    for px in SMALL_SW:
+        d = out / ctx / str(px)
+        d.mkdir(parents=True, exist_ok=True)
+        write_svg(d / f"{name}.svg", logo_small_svg(small_uri, px))
+    d64 = out / ctx / str(LARGE_REAL)
+    d64.mkdir(parents=True, exist_ok=True)
+    write_svg(d64 / f"{name}.svg", logo_tile_svg(large_uri))
+    return True
+
+
+def build_logos(out):
+    """The "App Logos" theme: only app icons, and Neu Dark for everything else.
+
+    For each redrawn third-party app it shows the app's own icon on a tile.
+    Names with no icon file on this computer fall through to Neu Dark.
+    """
+    if out.exists():
+        shutil.rmtree(out)
+    out.mkdir(parents=True)
+    n = 0
+    for name in dict.fromkeys(catalog.THIRD_PARTY):
+        src = applogos.find_icon(name)
+        if src and write_logo(out, "apps", name, src):
+            n += 1
+    link_sizes(out)
+    write_index(out, LOGOS_NAME, f"{COMMENT}. Applications use their own icons on tiles.",
+                f"{THEME_DIR},breeze-dark,breeze,hicolor")
+    return n
+
+
 def build(out, scheme):
     if out.exists():
         shutil.rmtree(out)
@@ -296,19 +334,9 @@ def build(out, scheme):
         if name in seen:
             raise SystemExit(f"duplicate icon name: {name} ({ctx}) is already an icon or alias")
         if style == "logo":
-            src = Path(gkey.removeprefix("logo:"))
-            small_uri, large_uri = applogos.png_data_uri(src, 44), applogos.png_data_uri(src, 128)
-            if not (small_uri and large_uri):
-                continue
-            for px in SMALL_SW:
-                d = out / ctx / str(px)
-                d.mkdir(parents=True, exist_ok=True)
-                write_svg(d / f"{name}.svg", logo_small_svg(small_uri, px))
-            d64 = out / ctx / str(LARGE_REAL)
-            d64.mkdir(parents=True, exist_ok=True)
-            write_svg(d64 / f"{name}.svg", logo_tile_svg(large_uri))
-            count["logos"] = count.get("logos", 0) + 1
-            seen.add(name)
+            if write_logo(out, ctx, name, Path(gkey.removeprefix("logo:"))):
+                count["logos"] = count.get("logos", 0) + 1
+                seen.add(name)
             continue  # no -symbolic aliases: the app's own symbolic icon still applies
         if gkey:
             elems = resolve(gkey)
@@ -343,7 +371,13 @@ def build(out, scheme):
                 target = f"{n}.svg" if px != LARGE_REAL else f"../22/{n}.svg"
                 count["aliases"] += write_link(d, f"{n}-symbolic", target)
 
-    # size directories that reuse another one, and HiDPI scale directories
+    link_sizes(out)
+    write_index(out)
+    return count
+
+
+def link_sizes(out):
+    """Size directories that reuse another one, and HiDPI scale directories."""
     for ctx in CONTEXTS:
         base = out / ctx
         if not base.exists():
@@ -355,11 +389,9 @@ def build(out, scheme):
         for px in SCALED:
             for sc in (2, 3):
                 (base / f"{px}@{sc}x").symlink_to(str(px))
-    write_index(out)
-    return count
 
 
-def write_index(out):
+def write_index(out, name=THEME_NAME, comment=COMMENT, inherits="breeze-dark,breeze,hicolor"):
     dirs, scaled, sections = [], [], []
     sizes = sorted(set(SMALL_SW) | set(SMALL_LINKS) | {LARGE_REAL} | set(LARGE_LINKS))
     for ctx, ctxname in CONTEXTS.items():
@@ -373,9 +405,9 @@ def write_index(out):
                 scaled.append(f"{ctx}/{px}@{sc}x")
                 sections.append(f"[{ctx}/{px}@{sc}x]\nSize={px}\nScale={sc}\nContext={ctxname}\nType=Fixed\n")
     head = f"""[Icon Theme]
-Name={THEME_NAME}
-Comment=Dark neumorphic icons: charcoal surfaces, magenta to blue gradient accents
-Inherits=breeze-dark,breeze,hicolor
+Name={name}
+Comment={comment}
+Inherits={inherits}
 Example=folder
 FollowsColorScheme=true
 DisplayDepth=32
@@ -405,8 +437,9 @@ ScaledDirectories={",".join(scaled)}
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", default=str(ROOT / THEME_DIR))
+    ap.add_argument("--logos-out", default=str(ROOT / LOGOS_DIR))
     ap.add_argument("--no-app-logos", action="store_true",
-                    help="do not wrap installed third-party app icons on tiles")
+                    help="do not put any app's own icon on a tile, and skip the App Logos theme")
     ap.add_argument("--large-scheme", default="grad-main", choices=["grad-main", "grad-accent"],
                     help="on tiles, paint the main lines (grad-main) or only the accents (grad-accent) "
                          "with the gradient; the rest is white")
@@ -414,3 +447,6 @@ if __name__ == "__main__":
     APP_LOGOS = not a.no_app_logos
     c = build(Path(a.out), a.large_scheme)
     print(f"built {c['icons']} icons + {c.get('logos', 0)} app logos + {c['aliases']} aliases into {a.out}")
+    if APP_LOGOS:
+        n = build_logos(Path(a.logos_out))
+        print(f"built {n} app logo icons into {a.logos_out}")

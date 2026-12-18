@@ -3,6 +3,7 @@
 (the same one Plasma uses), so what you see here is what KDE will draw.
 
     python3 preview.py [--theme NeuDark] [--out preview/sheet.png] [--bg #292c31]
+    python3 preview.py --theme NeuDark-Logos --only apps --out preview/apps-local.png
 """
 
 import argparse
@@ -74,6 +75,8 @@ def main():
             yy = y + (i // cols) * cell_h
             for size, sub, ox, oy in ((64, "64", 34, 6), (22, "22", 6, 6), (16, "16", 10, 40)):
                 path = theme / ctx / sub / f"{n}.svg"
+                if not path.exists():  # a variant theme inherits the rest from NeuDark
+                    path = ROOT / "NeuDark" / ctx / sub / f"{n}.svg"
                 r = QSvgRenderer(str(path))
                 if not r.isValid():
                     print("invalid", path)

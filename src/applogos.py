@@ -64,28 +64,35 @@ def _size_of(path):
     return 0
 
 
-def find_icon(name):
-    """Best source file for an icon name: scalable SVG first, then largest PNG."""
+def _best_in(bases, name):
     best, best_score = None, -1
-    for root in ICON_ROOTS:
-        for theme in ICON_THEMES:
-            base = root / theme
-            if not base.is_dir():
-                continue
-            for ext in ("svg", "png"):
-                for p in base.glob(f"**/{name}.{ext}"):
-                    if "symbolic" in str(p):
-                        continue
-                    score = 100000 if ext == "svg" else _size_of(p)
-                    if score > best_score:
-                        best, best_score = p, score
-    if best is None:
-        for d in PIXMAPS:
-            for ext in ("svg", "png"):
-                p = d / f"{name}.{ext}"
-                if p.exists():
-                    return p
+    for base in bases:
+        if not base.is_dir():
+            continue
+        for ext in ("svg", "png"):
+            for p in base.glob(f"**/{name}.{ext}"):
+                if "symbolic" in str(p):
+                    continue
+                score = 100000 if ext == "svg" else _size_of(p)
+                if score > best_score:
+                    best, best_score = p, score
     return best
+
+
+def find_icon(name):
+    """The app's own icon file: hicolor first, then pixmaps, then Breeze.
+
+    In each place a scalable SVG wins over PNGs, then the largest PNG wins.
+    """
+    found = _best_in([r / "hicolor" for r in ICON_ROOTS], name)
+    if found:
+        return found
+    for d in PIXMAPS:
+        for ext in ("svg", "png"):
+            p = d / f"{name}.{ext}"
+            if p.exists():
+                return p
+    return _best_in([r / th for r in ICON_ROOTS for th in ICON_THEMES if th != "hicolor"], name)
 
 
 _app = None
