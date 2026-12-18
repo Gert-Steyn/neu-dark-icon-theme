@@ -1,50 +1,126 @@
 # Neu Dark: KDE icon theme
 
-A dark neumorphic icon theme: charcoal surfaces lit from above, with a magenta → violet → blue gradient for the parts that matter.
+Neu Dark is a dark neumorphic icon theme for KDE Plasma. The icons have charcoal surfaces with light from above. A magenta, violet and blue gradient shows the important parts.
 
-- **16 / 22 / 24 px**: line icons that follow the Plasma colour scheme (`ColorScheme-Text`). Places, devices and apps stay monochrome at these sizes. Status icons use the gradient only for levels and active states (battery charge, signal strength, volume, Bluetooth connected, night light on).
-- **32 px and up**: raised charcoal tiles (apps, devices), folders with a glowing gradient tab and glyph (special folders only), round plates for session actions, and one gradient "primary" circle for the launcher.
-- Any name the theme doesn't cover falls back to Breeze Dark (`Inherits=breeze-dark,breeze,hicolor`).
+## Description
 
-## Layout
+The icon design changes with the icon size:
 
-| path | what |
+- **16 px to 24 px:** The icons are line icons. They use the text color of the Plasma color scheme (`ColorScheme-Text`). Places, devices and applications have one color at these sizes. Status icons use the gradient only for levels and active states. Examples are battery charge, signal strength and volume.
+- **32 px and larger:** Applications and devices are on raised charcoal tiles. Special folders have a gradient tab and a gradient symbol. Session actions are on round plates. The application launcher is a gradient circle.
+
+If the theme does not contain an icon, KDE Plasma uses the Breeze Dark icon (`Inherits=breeze-dark,breeze,hicolor`).
+
+## Files
+
+| File | Contents |
 |---|---|
-| `src/glyphs.py` | every glyph, drawn on a 24×24 grid as `(role, svg)` pairs |
-| `src/catalog.py` | icon names → glyph + large style + aliases; status names mapped by rule from Breeze's list |
-| `build.py` | writes `NeuDark/` (SVGs, alias symlinks, size/HiDPI dir links, `index.theme`) |
-| `preview.py` | contact sheet rendered with QtSvg, the renderer Plasma uses → `preview/` |
+| `src/glyphs.py` | The glyphs. Each glyph is on a 24 × 24 grid as a list of `(role, svg)` pairs. |
+| `src/catalog.py` | The icon names. Each name has a glyph, a large style and aliases. Rules find the status icon names in the Breeze name list. |
+| `build.py` | The build script. It writes the SVG files, the alias links, the size folders and `index.theme` into `NeuDark/`. |
+| `preview.py` | The preview script. It makes a contact sheet in `preview/`. It uses QtSvg, which is the same renderer as KDE Plasma. |
 
-## Install
+## Install the theme
 
-The theme folder `NeuDark/` is generated, not committed. It needs Python 3. Breeze Dark must be installed: the build reads its status-icon names, and the theme falls back to it.
+Before you start, make sure that these items are on your computer:
 
-```bash
-git clone https://github.com/Gert-Steyn/neu-dark-icon-theme.git
-cd neu-dark-icon-theme
-python3 build.py
-ln -sfn "$PWD/NeuDark" ~/.local/share/icons/NeuDark
-/usr/lib/plasma-changeicons NeuDark   # or System Settings → Colors & Themes → Icons
-```
+- Python 3
+- The Breeze Dark icon theme. The build script reads the status icon names from Breeze Dark.
 
-After a rebuild, restart the panel to pick up changes: `systemctl --user restart plasma-plasmashell`.
+NOTE: The repository does not contain the theme folder `NeuDark/`. The build script makes this folder.
 
-`python3 preview.py` renders `preview/sheet.png` (needs PySide6).
+1. Clone the repository:
 
-![Preview](preview/sheet.png)
+   ```bash
+   git clone https://github.com/Gert-Steyn/neu-dark-icon-theme.git
+   ```
 
-## Adding icons
+2. Go to the repository folder:
 
-1. Draw the glyph in `src/glyphs.py`. Use role `l` for the main lines and `a` for the accent, plus `d` (dim), `f` / `af` (fills) and `cut` (knock-out) where needed.
-2. Add a line in `src/catalog.py`: `add(context, name, glyph, style, *aliases)`.
-3. Run `build.py` and check the preview.
+   ```bash
+   cd neu-dark-icon-theme
+   ```
 
-Use only plain SVG: no filters or masks. QtSvg drops them, so shadows and glows are stacked translucent copies.
+3. Build the theme:
 
-## Roadmap
+   ```bash
+   python3 build.py
+   ```
 
-1. ✅ System: places, devices, system apps, session actions, tray status
-2. System Settings categories (`preferences-*`)
-3. Toolbar actions (`edit-*`, `document-*`, `go-*`, `view-*`, …)
-4. Mimetypes
-5. Common third-party apps
+4. Make a link to the theme folder in your local icon folder:
+
+   ```bash
+   ln -sfn "$PWD/NeuDark" ~/.local/share/icons/NeuDark
+   ```
+
+5. Apply the theme:
+
+   ```bash
+   /usr/lib/plasma-changeicons NeuDark
+   ```
+
+   You can also apply the theme in **System Settings > Colors & Themes > Icons**.
+
+## Update the theme after a change
+
+1. Build the theme again:
+
+   ```bash
+   python3 build.py
+   ```
+
+2. Restart the Plasma panel:
+
+   ```bash
+   systemctl --user restart plasma-plasmashell
+   ```
+
+## Make a preview
+
+NOTE: The preview script uses PySide6. Make sure that PySide6 is on your computer.
+
+1. Run the preview script:
+
+   ```bash
+   python3 preview.py
+   ```
+
+2. Open `preview/sheet.png`.
+
+![Preview of the Neu Dark icons](preview/sheet.png)
+
+## Add an icon
+
+CAUTION: Use only plain SVG. Do not use filters or masks. QtSvg does not show filters or masks. If you use them, the icons are incorrect in KDE Plasma.
+
+NOTE: The theme does not use filters for shadows and glows. It uses layers of translucent copies.
+
+1. Draw the glyph in `src/glyphs.py`. Use these roles:
+   - `l`: the main lines
+   - `a`: the accent
+   - `d`: the dim parts
+   - `f` and `af`: the fills
+   - `cut`: the knock-out lines
+2. Add a line to `src/catalog.py`:
+
+   ```python
+   add(context, name, glyph, style, *aliases)
+   ```
+
+3. Build the theme:
+
+   ```bash
+   python3 build.py
+   ```
+
+4. Make a preview and examine the new icon.
+
+## Plan
+
+The work has these phases:
+
+1. System icons: places, devices, system applications, session actions and tray status. This phase is complete.
+2. System Settings categories (`preferences-*`).
+3. Toolbar actions (`edit-*`, `document-*`, `go-*`, `view-*`).
+4. File type icons (`mimetypes`).
+5. Icons for common applications from other developers.
